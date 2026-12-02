@@ -40,7 +40,7 @@ ol, ul { list-style: none; margin: 0; padding: 0; }
 .view-label.is-team::before { background: #1a9564; }
 .page-heading { padding: 48px 0 35px; }
 .market { color: #005ebd; font-size: 14px; font-weight: 720; margin-bottom: 11px; }
-h1 { font-size: clamp(36px, 5.1vw, 65px); line-height: 1.13; font-weight: 740; letter-spacing: -.065em; }
+h1 { font-size: clamp(36px, 5.1vw, 65px); line-height: 1.13; font-weight: 740; letter-spacing: -.049em; }
 h2 { font-size: clamp(20px, 2.15vw, 29px); line-height: 1.24; font-weight: 720; letter-spacing: -.045em; }
 h3 { line-height: 1.34; }
 .section { margin-top: 39px; }

@@ -4,15 +4,18 @@ const categories = { sales: '销售节点', tvc: 'TVC', work: '重大事项', ca
 const badgeStyles = { 已确认: 'confirmed', 已完成: 'confirmed', 建议排期: 'planned', 待确认: 'pending', 进行中: 'working' };
 const byId = id => document.getElementById(id);
 
-const access = new URLSearchParams(location.hash.slice(1));
-const viewKey = access.get('view');
-if (access.has('view')) history.replaceState(null, '', location.pathname + location.search);
-
+let viewKey = takeViewKey();
 let board;
 let publicCalendar = [];
 let calendarExpanded = false;
 let timelineFilter = 'core';
 let workFilter = 'all';
+
+function takeViewKey() {
+  const access = new URLSearchParams(location.hash.slice(1));
+  if (access.has('view')) history.replaceState(null, '', location.pathname + location.search);
+  return access.get('view');
+}
 
 function element(tag, style, text) {
   const node = document.createElement(tag);
@@ -61,8 +64,9 @@ function priceText(entry) {
   return entry.price ? `USD ${entry.price}` : '售价待确认';
 }
 
-function badge(status) {
-  return element('span', `badge ${badgeStyles[status] ?? ''}`, status);
+function badge({ status, category }) {
+  const label = category === 'sales' && status === '已确认' ? '日期已确认' : status;
+  return element('span', `badge ${badgeStyles[status] ?? ''}`, label);
 }
 
 function detailButton(entry, style, label = entry.title) {
@@ -82,7 +86,7 @@ function showDetail(entry) {
   byId('dialog-category').textContent = categories[entry.category];
 
   const date = element('div', 'dialog-date', dateText(entry, true));
-  if (entry.status) date.append(badge(entry.status));
+  if (entry.status) date.append(badge(entry));
   const content = [date];
   if (entry.category === 'sales') content.push(element('p', 'dialog-note', priceText(entry)));
   if (entry.owner) content.push(element('p', 'dialog-note', entry.owner));
@@ -114,7 +118,7 @@ function renderSales() {
     top.append(element('h3', '', entry.title), button);
     const date = element('p', 'launch-date', dateText(entry));
     const bottom = element('div', 'launch-bottom');
-    bottom.append(element('span', 'price', priceText(entry)), badge(entry.status));
+    bottom.append(element('span', 'price', priceText(entry)), badge(entry));
     card.append(top, element('span', 'year', entry.start && `${entry.start.slice(0, 4)} 年`), date, bottom);
     return card;
   }));
@@ -158,7 +162,7 @@ function renderTimeline() {
     const range = end > start;
     const mark = element('span', `mark category-${entry.category}${range ? '' : ' dot'}`);
     mark.style.left = `${(start - startOfAxis) / axisLength * 100}%`;
-    if (range) mark.style.width = `${(end - start) / axisLength * 100}%`;
+    if (range) mark.style.width = `${(end + day - start) / axisLength * 100}%`;
     track.append(mark);
     row.append(label, track);
     return row;
@@ -222,7 +226,7 @@ function renderTvc() {
   target.replaceChildren(...entries.map(entry => {
     const card = element('article', 'task-card surface');
     const top = element('div', 'task-card-top');
-    top.append(element('span', 'task-date', dateText(entry, true)), badge(entry.status));
+    top.append(element('span', 'task-date', dateText(entry, true)), badge(entry));
     const heading = element('h3');
     heading.append(detailButton(entry, 'entry-button'));
     card.append(top, heading);
@@ -240,7 +244,7 @@ function renderWork() {
     const item = element('div', 'work-row');
     const heading = element('h3');
     heading.append(detailButton(entry, 'entry-button'));
-    item.append(heading, element('span', 'work-date', dateText(entry)), element('span', 'work-owner', entry.owner || '—'), badge(entry.status));
+    item.append(heading, element('span', 'work-date', dateText(entry)), element('span', 'work-owner', entry.owner || '—'), badge(entry));
     return item;
   }));
 }
@@ -310,18 +314,30 @@ function notice(text) {
 }
 
 async function refreshTeam() {
-  if (!/^[A-Za-z\d_-]{43}$/.test(viewKey ?? '')) throw new Error('Invalid view link.');
+  const currentKey = viewKey;
+  if (!/^[A-Za-z\d_-]{43}$/.test(currentKey ?? '')) throw new Error('Invalid view link.');
   const [key, envelope] = await Promise.all([
-    crypto.subtle.importKey('raw', base64url(viewKey), 'AES-GCM', false, ['decrypt']),
+    crypto.subtle.importKey('raw', base64url(currentKey), 'AES-GCM', false, ['decrypt']),
     getJson('./board.enc.json'),
   ]);
   if (envelope.version !== 1) throw new Error('Unsupported data format.');
   const bytes = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: base64url(envelope.iv) }, key, base64url(envelope.data));
   const next = JSON.parse(new TextDecoder().decode(bytes));
   if (next.version !== 1 || !Array.isArray(next.entries) || !Array.isArray(next.materials)) throw new Error('Invalid snapshot.');
+  if (currentKey !== viewKey) return;
   board = next;
   notice('');
   render();
+}
+
+async function openTeamLink() {
+  const currentKey = viewKey;
+  notice('正在载入团队看板…');
+  try {
+    await refreshTeam();
+  } catch {
+    if (currentKey === viewKey) notice('暂时无法载入团队看板。请从私有仓库重新打开团队链接。');
+  }
 }
 
 function showMaintenance() {
@@ -364,6 +380,14 @@ byId('calendar-more').addEventListener('click', () => {
 });
 wireFilter('timeline-filter', filter => { timelineFilter = filter; renderTimeline(); });
 wireFilter('work-filter', filter => { workFilter = filter; renderWork(); });
+window.addEventListener('hashchange', () => {
+  const next = takeViewKey();
+  if (next === null) return;
+  viewKey = next;
+  board = undefined;
+  render();
+  openTeamLink();
+});
 
 if (viewKey) notice('正在载入团队看板…');
 try {
@@ -372,10 +396,4 @@ try {
   if (!viewKey) notice('营销日历暂时无法载入，请刷新页面。');
 }
 render();
-if (viewKey) {
-  try {
-    await refreshTeam();
-  } catch {
-    notice('暂时无法载入团队看板。请从私有仓库重新打开团队链接。');
-  }
-}
+if (viewKey !== null) await openTeamLink();
