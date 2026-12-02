@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>Moviwi 海外营销看板</title>
+  <link rel="stylesheet" href="./dashboard.css">
+  <script type="module" src="./dashboard.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#overview">跳到看板内容</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#overview" aria-label="Moviwi 看板总览">Moviwi<span>.</span></a>
+      <nav class="topnav" aria-label="看板导航">
+        <a href="#sales" data-team hidden>销售节点</a>
+        <a href="#timeline" data-team hidden>时间线</a>
+        <a href="#calendar">营销日历</a>
+        <a href="#tvc" data-team hidden>TVC</a>
+        <a href="#work" data-team hidden>重大事项</a>
+        <a href="#materials" data-team hidden>资料库</a>
+      </nav>
+      <span class="view-label" id="view-label" role="status">公开日历</span>
+    </div>
+  </header>
+
+  <main class="shell" id="overview">
+    <header class="page-heading">
+      <p class="market">美国市场</p>
+      <h1>海外营销看板</h1>
+    </header>
+    <p id="notice" class="notice" role="status" hidden></p>
+
+    <section id="access" class="access-card surface" aria-labelledby="access-title">
+      <div>
+        <h2 id="access-title">团队看板</h2>
+        <p>通过团队链接查看销售排期、报价、TVC 和项目资料。</p>
+      </div>
+      <a class="primary-button" href="https://github.com/login?return_to=%2FAnamelessguys%2Fmoviwi-overseas-board%23readme">获取团队链接 <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section id="sales" class="section sales-section" data-team hidden aria-labelledby="sales-title">
+      <div class="section-heading">
+        <h2 id="sales-title">销售节点</h2>
+        <span class="section-meta">美国当地日期</span>
+      </div>
+      <div id="sales-list" class="sales-grid"></div>
+    </section>
+
+    <div class="planning-grid" id="planning-grid">
+      <section id="timeline" class="surface panel timeline-panel" data-team hidden aria-labelledby="timeline-title">
+        <div class="panel-heading">
+          <h2 id="timeline-title">首发时间线</h2>
+          <div class="segmented" id="timeline-filter" role="group" aria-label="时间线范围">
+            <button type="button" data-filter="core" aria-pressed="true">销售与 TVC</button>
+            <button type="button" data-filter="all" aria-pressed="false">全部节点</button>
+          </div>
+        </div>
+        <div id="timeline-chart"></div>
+      </section>
+
+      <section id="calendar" class="surface panel calendar-panel" aria-labelledby="calendar-title">
+        <div class="panel-heading">
+          <h2 id="calendar-title">美国营销日历</h2>
+          <span id="calendar-period" class="section-meta"></span>
+        </div>
+        <div id="calendar-list"></div>
+        <button id="calendar-more" class="text-button calendar-more" type="button" aria-expanded="false" aria-controls="calendar-list" hidden></button>
+      </section>
+    </div>
+
+    <section id="tvc" class="section" data-team hidden aria-labelledby="tvc-title">
+      <div class="section-heading">
+        <h2 id="tvc-title">TVC 拍摄与交付</h2>
+      </div>
+      <div id="tvc-list" class="tvc-grid"></div>
+    </section>
+
+    <section id="work" class="section" data-team hidden aria-labelledby="work-title">
+      <div class="section-heading">
+        <h2 id="work-title">重大事项</h2>
+        <div class="segmented" id="work-filter" role="group" aria-label="重大事项状态">
+          <button type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" data-filter="pending" aria-pressed="false">待确认</button>
+        </div>
+      </div>
+      <div id="work-list" class="surface work-list"></div>
+    </section>
+
+    <section id="materials" class="section" data-team hidden aria-labelledby="materials-title">
+      <div class="section-heading">
+        <h2 id="materials-title">资料库</h2>
+        <a id="upload-link" class="text-button" target="_blank" rel="noopener noreferrer">上传资料 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div id="materials-list" class="surface file-list"></div>
+    </section>
+  </main>
+
+  <footer class="shell footer">
+    <span>Moviwi</span>
+    <button type="button" class="footer-button" id="maintenance" data-team hidden aria-haspopup="dialog">维护入口</button>
+  </footer>
+
+  <dialog id="detail-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-heading">
+      <div>
+        <p class="dialog-category" id="dialog-category"></p>
+        <h2 id="dialog-title"></h2>
+      </div>
+      <button type="button" class="circle-button dialog-close" id="dialog-close" aria-label="关闭">×</button>
+    </div>
+    <div id="dialog-content"></div>
+  </dialog>
+</body>
+</html>
